@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState, useRef } from 'react';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { FaBell, FaTimes } from 'react-icons/fa';
 import API_URL from '../../utils/api';
 import './Navbar.css';
@@ -65,7 +65,14 @@ const navLinksByRole = {
   SUPERVISOR: [
     { label: 'Inicio', to: '/home' },
     { label: 'Solicitudes', to: '/solicitudes-tecnico' },
-    { label: 'Técnicos', to: '/tecnicos' },
+    {
+      label: 'Usuarios',
+      to: '/tecnicos',
+      children: [
+        { label: 'Equipo de soporte', to: '/tecnicos' },
+        { label: 'Todos los Usuarios', to: '/tecnicos/registrar' },
+      ],
+    },
     { label: 'Avisos', to: '/AvisoSupervisor' },
     { label: 'Reportes', to: '/ReportesSupervisor' },
     { label: 'Mis solicitudes', to: '/mis-solicitudes' },
@@ -77,14 +84,32 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [submenuOpen, setSubmenuOpen] = useState(null);
+  const navRef = useRef(null);
   const navigate = useNavigate();
-  const closeMenu = () => setMenuOpen(false);
+  const { pathname } = useLocation();
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setSubmenuOpen(null);
+  };
+
   const userLogin = localStorage.getItem('userLogin') || 'Usuario';
   const nombre = localStorage.getItem('nombre') || '';
   const apellido = localStorage.getItem('apellido') || '';
   const nombreCompleto = `${nombre} ${apellido}`.trim() || userLogin;
   const rol = (localStorage.getItem('rol') || 'FUNCIONARIO').trim().toUpperCase();
   const navLinks = navLinksByRole[rol] || navLinksByRole.FUNCIONARIO;
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setSubmenuOpen(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (!['TECNICO', 'SUPERVISOR'].includes(rol) || !localStorage.getItem('userId')) return undefined;
@@ -137,6 +162,7 @@ const Navbar = () => {
     }
     setNotifications((current) => current.filter((item) => getNotificationKey(item) !== key));
   };
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('userId');
@@ -148,7 +174,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="navbar">
+    <nav className="navbar" ref={navRef}>
       <div className="navbar-brand">
         <img
           src="/Imagenes/LogoUGE.png"
@@ -165,9 +191,38 @@ const Navbar = () => {
 
       {/* Enlaces */}
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-        {navLinks.map(({ label, to }) => (
-          <NavLink key={to} to={to} className="nav-link" onClick={closeMenu}>{label}</NavLink>
-        ))}
+        {navLinks.map(({ label, to, children }) =>
+          children ? (
+            <div
+              key={to}
+              className={`nav-dropdown${submenuOpen === label ? ' open' : ''}`}
+            >
+              <button
+                type="button"
+                className={`nav-link nav-dropdown-toggle${pathname.startsWith(to) ? ' active' : ''}`}
+                aria-expanded={submenuOpen === label}
+                onClick={() => setSubmenuOpen((actual) => (actual === label ? null : label))}
+              >
+                {label} <span className="nav-caret" aria-hidden="true">▾</span>
+              </button>
+              <div className="nav-dropdown-menu">
+                {children.map((hijo) => (
+                  <NavLink
+                    key={hijo.to}
+                    to={hijo.to}
+                    end
+                    className="nav-dropdown-item"
+                    onClick={closeMenu}
+                  >
+                    {hijo.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <NavLink key={to} to={to} className="nav-link" onClick={closeMenu}>{label}</NavLink>
+          )
+        )}
         <button
           className="mobile-logout-button"
           type="button"

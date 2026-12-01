@@ -98,7 +98,68 @@
 
 .nav-link.active::after { width: 100%; }
 
-/* CONTENEDOR DERECHO: usuario + hamburguesa */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-toggle {
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nav-caret {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 11px;
+  transition: transform 0.2s ease;
+}
+
+.nav-dropdown.open .nav-caret {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 210px;
+  padding: 8px 0;
+  background: #fff;
+  border: 1px solid #b8ddeb;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 51, 74, 0.18);
+  z-index: 1002;
+}
+
+.nav-dropdown.open .nav-dropdown-menu,
+.nav-dropdown:hover .nav-dropdown-menu {
+  display: block;
+}
+
+.nav-dropdown-item {
+  display: block;
+  padding: 10px 18px;
+  color: #333333;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-dropdown-item:hover {
+  background: #e6f7fe;
+  color: #005b82;
+}
+
+.nav-dropdown-item.active {
+  color: #005b82;
+  font-weight: 700;
+  background: #f0f9fd;
+}
+
 .navbar-right {
   display: flex;
   align-items: center;

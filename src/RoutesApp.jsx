@@ -16,6 +16,7 @@ import VerDetalleSolicitud from './Pages/Tecnico/VerDetalleSolicitud';
 import SolicitudExtraOrdinaria from './Pages/Supervisor/SolicitudExtraOrdinaria';
 import ReporteTrabajo from './Pages/Tecnico/Reportetrabajo';
 import DashboardSupervisor from './Pages/Supervisor/DashboardSupervisor';
+import ListarUsuarios from './Pages/Supervisor/ListarUsuarios';
 
 
 
@@ -45,6 +46,7 @@ const RoutesApp = () => (
     <Route path="*" element={<NotFound />} />
     <Route path="/detalleSolicitud" element={<ProtectedRoute><PrivateLayout><VerDetalleSolicitud /></PrivateLayout></ProtectedRoute>} />
     <Route path="/tecnicos" element={<ProtectedRoute><PrivateLayout><InfoTecnicos /></PrivateLayout></ProtectedRoute>} />
+    <Route path="/tecnicos/registrar" element={<ProtectedRoute><PrivateLayout><ListarUsuarios /></PrivateLayout></ProtectedRoute>} />
         <Route path="/solicitud-extraordinaria" element={<ProtectedRoute><PrivateLayout><SolicitudExtraOrdinaria /></PrivateLayout></ProtectedRoute>} />
          <Route path="/reporte-trabajo" element={<ProtectedRoute><PrivateLayout><ReporteTrabajo /></PrivateLayout></ProtectedRoute>} />
   </Routes>
